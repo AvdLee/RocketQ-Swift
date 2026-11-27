@@ -1,0 +1,151 @@
+import Foundation
+
+public final class RocketSales: @unchecked Sendable {
+  public static let shared = RocketSales()
+
+  private let lock = NSLock()
+  private var isActive = false
+  private var logger = Logger(level: .none)
+  private var revenueCat: any RevenueCatBridge = LiveRevenueCatBridge()
+  private var queue: SignupQueue?
+  private var recentSubmissions: [String: Int] = [:]
+  private let cooldownWindowMs = 30_000
+  private var now: @Sendable () -> Int = { Int(Date().timeIntervalSince1970 * 1000) }
+
+  private init() {}
+
+  internal func resetForTesting() {
+    lock.lock()
+    isActive = false
+    queue = nil
+    recentSubmissions = [:]
+    logger = Logger(level: .none)
+    revenueCat = LiveRevenueCatBridge()
+    lock.unlock()
+  }
+
+  public static func configure(apiKey: String, logLevel: LogLevel = .warning) {
+    configure(Configuration(apiKey: apiKey, logLevel: logLevel))
+  }
+
+  public static func configure(_ configuration: Configuration) {
+    shared.apply(
+      configuration,
+      revenueCat: LiveRevenueCatBridge(),
+      storageDirectory: nil,
+      session: nil,
+      sleep: nil,
+      now: nil
+    )
+  }
+
+  public func collect(email: String, consentText: String? = nil) {
+    let normalized = EmailValidator.normalized(email)
+
+    lock.lock()
+    let active = isActive
+    let log = logger
+    let signupQueue = queue
+    let purchases = revenueCat
+    let clock = now
+    lock.unlock()
+
+    guard active, let signupQueue else { return }
+
+    guard EmailValidator.isValid(normalized) else {
+      log.warning("Dropped invalid email")
+      return
+    }
+
+    lock.lock()
+    let last = recentSubmissions[normalized]
+    let current = clock()
+    if let last, current - last < cooldownWindowMs {
+      lock.unlock()
+      log.debug("Ignored duplicate email within cooldown window")
+      return
+    }
+    recentSubmissions[normalized] = current
+    lock.unlock()
+
+    guard purchases.isConfigured else {
+      log.error("collect called before Purchases.configure; skipping signup. Configure RevenueCat first.")
+      return
+    }
+
+    purchases.setEmail(normalized)
+    Task {
+      await signupQueue.enqueue(email: normalized, consentText: consentText)
+    }
+  }
+
+  // MARK: - Internal configuration (tests)
+
+  internal func apply(
+    _ configuration: Configuration,
+    revenueCat: any RevenueCatBridge,
+    storageDirectory: URL?,
+    session: URLSession?,
+    sleep: SleepFunction?,
+    now: (@Sendable () -> Int)? = nil
+  ) {
+    if let now {
+      self.now = now
+    }
+    let logger = Logger(level: configuration.logLevel)
+
+    guard configuration.apiKey.hasPrefix("rs_pub_") else {
+      logger.error("Invalid RocketSales API key; expected prefix rs_pub_. SDK is disabled.")
+      lock.lock()
+      isActive = false
+      queue = nil
+      self.logger = logger
+      lock.unlock()
+      return
+    }
+
+    guard configuration.isEnabled else {
+      lock.lock()
+      isActive = false
+      queue = nil
+      self.logger = logger
+      lock.unlock()
+      return
+    }
+
+    let directory =
+      storageDirectory
+      ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+        .appendingPathComponent("RocketSales", isDirectory: true)
+
+    let urlSession = session ?? .shared
+    let apiClient = APIClient(
+      apiKey: configuration.apiKey,
+      endpoint: configuration.endpoint,
+      logger: logger,
+      session: urlSession
+    )
+    let storage = SignupQueueStorage(directoryURL: directory)
+    let queue = SignupQueue(
+      storage: storage,
+      apiClient: apiClient,
+      revenueCat: revenueCat,
+      deviceIdentity: DeviceIdentity(),
+      logger: logger,
+      sleep: sleep ?? defaultSleep,
+      now: self.now
+    )
+
+    lock.lock()
+    self.logger = logger
+    self.revenueCat = revenueCat
+    self.queue = queue
+    self.isActive = true
+    lock.unlock()
+
+    Task {
+      await queue.startLifecycleObservation()
+      await queue.flush()
+    }
+  }
+}
