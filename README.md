@@ -12,7 +12,7 @@ RocketSales turns subscription lifecycle events into email. This Swift package c
 Add the package in Xcode (**File → Add Package Dependencies**) or in your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/AvdLee/RocketSales-Swift", from: "0.1.0")
+.package(url: "https://github.com/AvdLee/RocketSales-Swift", from: "0.2.0")
 ```
 
 This repository is private. Xcode must have access to your GitHub account (or a token with `repo` scope) to resolve the package.
@@ -24,7 +24,13 @@ import RevenueCat
 import RocketSales
 
 // After Purchases.configure(...)
-RocketSales.configure(apiKey: "rs_pub_...")
+RocketSales.configure(
+    apiKey: "rs_pub_...",
+    revenueCat: RevenueCatLink(
+        appUserID: { Purchases.isConfigured ? Purchases.shared.appUserID : nil },
+        setEmail: { Purchases.shared.attribution.setEmail($0) }
+    )
+)
 
 // After the customer opts in on your sign-up form
 RocketSales.shared.collect(
@@ -38,8 +44,8 @@ UIKit: call `RocketSales.configure` from `application(_:didFinishLaunchingWithOp
 ## Let your AI agent set it up
 
 ```text
-Add the Swift package https://github.com/AvdLee/RocketSales-Swift (from 0.1.0) to my iOS app.
-After Purchases.configure, call RocketSales.configure(apiKey: "rs_pub_...") with my RocketSales public key.
+Add the Swift package https://github.com/AvdLee/RocketSales-Swift (from 0.2.0) to my iOS app.
+After Purchases.configure, call RocketSales.configure(apiKey: "rs_pub_...", revenueCat: RevenueCatLink(appUserID: { Purchases.isConfigured ? Purchases.shared.appUserID : nil }, setEmail: { Purchases.shared.attribution.setEmail($0) })) with my RocketSales public key.
 When the user submits the optional email field on onboarding, call RocketSales.shared.collect(email:consentText:)
 with consent copy like "Email me about my account and trial". Do not require email to use the app.
 ```
@@ -82,6 +88,9 @@ We do **not** use IDFA, IDFV, or ATT.
 
 **Do I need this if I only use RevenueCat email?**  
 RocketSales adds double opt-in and connects your in-app email capture to lifecycle sequences.
+
+**Why `RevenueCatLink` instead of a RevenueCat dependency?**  
+SwiftPM rejects an app that links both `purchases-ios` and `purchases-ios-spm`. RocketSales imports neither, so it works with whichever one your app uses.
 
 **What if RevenueCat is not configured yet?**  
 `collect` logs an error and skips the signup until `Purchases.configure` has run.

@@ -14,15 +14,10 @@ let package = Package(
     products: [
         .library(name: "RocketSales", targets: ["RocketSales"]),
     ],
-    dependencies: [
-        .package(url: "https://github.com/RevenueCat/purchases-ios.git", from: "5.0.0"),
-    ],
+    dependencies: [],
     targets: [
         .target(
             name: "RocketSales",
-            dependencies: [
-                .product(name: "RevenueCat", package: "purchases-ios"),
-            ],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
             ]

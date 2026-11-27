@@ -6,7 +6,7 @@ public final class RocketSales: @unchecked Sendable {
   private let lock = NSLock()
   private var isActive = false
   private var logger = Logger(level: .none)
-  private var revenueCat: any RevenueCatBridge = LiveRevenueCatBridge()
+  private var revenueCat: any RevenueCatBridge = UnconfiguredRevenueCatBridge()
   private var queue: SignupQueue?
   private var recentSubmissions: [String: Int] = [:]
   private let cooldownWindowMs = 30_000
@@ -20,18 +20,18 @@ public final class RocketSales: @unchecked Sendable {
     queue = nil
     recentSubmissions = [:]
     logger = Logger(level: .none)
-    revenueCat = LiveRevenueCatBridge()
+    revenueCat = UnconfiguredRevenueCatBridge()
     lock.unlock()
   }
 
-  public static func configure(apiKey: String, logLevel: LogLevel = .warning) {
-    configure(Configuration(apiKey: apiKey, logLevel: logLevel))
+  public static func configure(apiKey: String, revenueCat: RevenueCatLink, logLevel: LogLevel = .warning) {
+    configure(Configuration(apiKey: apiKey, logLevel: logLevel), revenueCat: revenueCat)
   }
 
-  public static func configure(_ configuration: Configuration) {
+  public static func configure(_ configuration: Configuration, revenueCat: RevenueCatLink) {
     shared.apply(
       configuration,
-      revenueCat: LiveRevenueCatBridge(),
+      revenueCat: ClosureRevenueCatBridge(link: revenueCat),
       storageDirectory: nil,
       session: nil,
       sleep: nil,
@@ -69,7 +69,7 @@ public final class RocketSales: @unchecked Sendable {
     lock.unlock()
 
     guard purchases.isConfigured else {
-      log.error("collect called before Purchases.configure; skipping signup. Configure RevenueCat first.")
+      log.error("collect called before RevenueCat was configured; skipping signup. Configure RevenueCat first.")
       return
     }
 
