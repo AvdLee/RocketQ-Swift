@@ -25,8 +25,8 @@ actor SignupQueue {
   private var isFlushing = false
   private var pendingFlushContinuations: [CheckedContinuation<Void, Never>] = []
   private var pathMonitor: NWPathMonitor?
-  private var didBecomeActiveToken: NSObjectProtocol?
-  private var didEnterBackgroundToken: NSObjectProtocol?
+  nonisolated(unsafe) private var didBecomeActiveToken: NSObjectProtocol?
+  nonisolated(unsafe) private var didEnterBackgroundToken: NSObjectProtocol?
 
   init(
     storage: SignupQueueStorage,

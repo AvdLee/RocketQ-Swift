@@ -12,7 +12,7 @@ RocketSales turns subscription lifecycle events into email. This Swift package c
 Add the package in Xcode (**File → Add Package Dependencies**) or in your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/AvdLee/RocketSales-Swift", from: "0.2.0")
+.package(url: "https://github.com/AvdLee/RocketSales-Swift", from: "0.2.1")
 ```
 
 This repository is private. Xcode must have access to your GitHub account (or a token with `repo` scope) to resolve the package.
@@ -44,7 +44,7 @@ UIKit: call `RocketSales.configure` from `application(_:didFinishLaunchingWithOp
 ## Let your AI agent set it up
 
 ```text
-Add the Swift package https://github.com/AvdLee/RocketSales-Swift (from 0.2.0) to my iOS app.
+Add the Swift package https://github.com/AvdLee/RocketSales-Swift (from 0.2.1) to my iOS app.
 After Purchases.configure, call RocketSales.configure(apiKey: "rs_pub_...", revenueCat: RevenueCatLink(appUserID: { Purchases.isConfigured ? Purchases.shared.appUserID : nil }, setEmail: { Purchases.shared.attribution.setEmail($0) })) with my RocketSales public key.
 When the user submits the optional email field on onboarding, call RocketSales.shared.collect(email:consentText:)
 with consent copy like "Email me about my account and trial". Do not require email to use the app.
