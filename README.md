@@ -57,6 +57,16 @@ with consent copy like "Email me about my account and trial". Do not require ema
 3. RocketSales emails a confirmation link to that address.
 4. Only after the customer confirms do they receive lifecycle email from your sequences.
 
+## Signals
+
+Post in-app events for experiment timing and future lifecycle triggers:
+
+```swift
+RocketSales.shared.signal("first_compress_complete", properties: ["codec": "hevc"])
+```
+
+Signals use the same public API key, idempotency header, and rate limits. They are queued and retried like sign-ups, but they never send email.
+
 ## Consent and privacy
 
 The SDK sends:

@@ -8,6 +8,7 @@ public final class RocketSales: @unchecked Sendable {
   private var logger = Logger(level: .none)
   private var revenueCat: any RevenueCatBridge = UnconfiguredRevenueCatBridge()
   private var queue: SignupQueue?
+  private var signalQueue: SignalQueue?
   private var recentSubmissions: [String: Int] = [:]
   private let cooldownWindowMs = 30_000
   private var now: @Sendable () -> Int = { Int(Date().timeIntervalSince1970 * 1000) }
@@ -18,6 +19,7 @@ public final class RocketSales: @unchecked Sendable {
     lock.lock()
     isActive = false
     queue = nil
+    signalQueue = nil
     recentSubmissions = [:]
     logger = Logger(level: .none)
     revenueCat = UnconfiguredRevenueCatBridge()
@@ -79,6 +81,32 @@ public final class RocketSales: @unchecked Sendable {
     }
   }
 
+  /// Records an in-app event for timing experiments and lifecycle triggers.
+  public func signal(_ name: String, properties: [String: String]? = nil) {
+    lock.lock()
+    let active = isActive
+    let log = logger
+    let signals = signalQueue
+    let purchases = revenueCat
+    lock.unlock()
+
+    guard active, let signals else { return }
+    guard purchases.isConfigured else {
+      log.error("signal called before RevenueCat was configured; skipping.")
+      return
+    }
+
+    let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else {
+      log.warning("Dropped empty signal name")
+      return
+    }
+
+    Task {
+      await signals.enqueue(name: trimmed, properties: properties)
+    }
+  }
+
   // MARK: - Internal configuration (tests)
 
   internal func apply(
@@ -99,6 +127,7 @@ public final class RocketSales: @unchecked Sendable {
       lock.lock()
       isActive = false
       queue = nil
+      signalQueue = nil
       self.logger = logger
       lock.unlock()
       return
@@ -108,6 +137,7 @@ public final class RocketSales: @unchecked Sendable {
       lock.lock()
       isActive = false
       queue = nil
+      signalQueue = nil
       self.logger = logger
       lock.unlock()
       return
@@ -126,11 +156,20 @@ public final class RocketSales: @unchecked Sendable {
       session: urlSession
     )
     let storage = SignupQueueStorage(directoryURL: directory)
+    let device = DeviceIdentity()
     let queue = SignupQueue(
       storage: storage,
       apiClient: apiClient,
       revenueCat: revenueCat,
-      deviceIdentity: DeviceIdentity(),
+      deviceIdentity: device,
+      logger: logger,
+      sleep: sleep ?? defaultSleep,
+      now: self.now
+    )
+    let signalQueue = SignalQueue(
+      apiClient: apiClient,
+      revenueCat: revenueCat,
+      deviceIdentity: device,
       logger: logger,
       sleep: sleep ?? defaultSleep,
       now: self.now
@@ -140,6 +179,7 @@ public final class RocketSales: @unchecked Sendable {
     self.logger = logger
     self.revenueCat = revenueCat
     self.queue = queue
+    self.signalQueue = signalQueue
     self.isActive = true
     lock.unlock()
 
