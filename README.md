@@ -65,6 +65,15 @@ Post in-app events for experiment timing and future lifecycle triggers:
 RocketSales.shared.signal("first_compress_complete", properties: ["codec": "hevc"])
 ```
 
+By default the SDK also posts foreground/background activity (no extra code):
+
+| Signal | When |
+| --- | --- |
+| `app.didBecomeActive` | App entered the foreground |
+| `app.didEnterBackground` | App left the foreground |
+
+These names are on `StandardSignals`. Disable them with `Configuration(trackAppLifecycle: false)`.
+
 Signals use the same public API key, idempotency header, and rate limits. They are queued and retried like sign-ups, but they never send email.
 
 ## Consent and privacy

@@ -3,6 +3,9 @@ import Network
 #if canImport(UIKit)
   import UIKit
 #endif
+#if canImport(AppKit)
+  import AppKit
+#endif
 
 actor SignalQueue {
   static let maxQueued = 200
@@ -15,12 +18,16 @@ actor SignalQueue {
   private let sleep: SleepFunction
   private let now: @Sendable () -> Int
   private var isFlushing = false
+  private let trackAppLifecycle: Bool
+  nonisolated(unsafe) private var didBecomeActiveToken: NSObjectProtocol?
+  nonisolated(unsafe) private var didEnterBackgroundToken: NSObjectProtocol?
 
   init(
     apiClient: APIClient,
     revenueCat: any RevenueCatBridge,
     deviceIdentity: DeviceIdentity,
     logger: Logger,
+    trackAppLifecycle: Bool = true,
     sleep: @escaping SleepFunction = defaultSleep,
     now: @escaping @Sendable () -> Int = { Int(Date().timeIntervalSince1970 * 1000) }
   ) {
@@ -28,8 +35,71 @@ actor SignalQueue {
     self.revenueCat = revenueCat
     self.deviceIdentity = deviceIdentity
     self.logger = logger
+    self.trackAppLifecycle = trackAppLifecycle
     self.sleep = sleep
     self.now = now
+  }
+
+  deinit {
+    #if canImport(UIKit)
+      if let didBecomeActiveToken {
+        NotificationCenter.default.removeObserver(didBecomeActiveToken)
+      }
+      if let didEnterBackgroundToken {
+        NotificationCenter.default.removeObserver(didEnterBackgroundToken)
+      }
+    #elseif canImport(AppKit)
+      if let didBecomeActiveToken {
+        NotificationCenter.default.removeObserver(didBecomeActiveToken)
+      }
+      if let didEnterBackgroundToken {
+        NotificationCenter.default.removeObserver(didEnterBackgroundToken)
+      }
+    #endif
+  }
+
+  func startLifecycleObservation() {
+    guard trackAppLifecycle else { return }
+    #if canImport(UIKit)
+      didBecomeActiveToken = NotificationCenter.default.addObserver(
+        forName: UIApplication.didBecomeActiveNotification,
+        object: nil,
+        queue: nil
+      ) { [weak self] _ in
+        guard let self else { return }
+        Task { await self.enqueueLifecycle(name: StandardSignals.didBecomeActive) }
+      }
+      didEnterBackgroundToken = NotificationCenter.default.addObserver(
+        forName: UIApplication.didEnterBackgroundNotification,
+        object: nil,
+        queue: nil
+      ) { [weak self] _ in
+        guard let self else { return }
+        Task { await self.enqueueLifecycle(name: StandardSignals.didEnterBackground) }
+      }
+    #elseif canImport(AppKit)
+      didBecomeActiveToken = NotificationCenter.default.addObserver(
+        forName: NSApplication.didBecomeActiveNotification,
+        object: nil,
+        queue: nil
+      ) { [weak self] _ in
+        guard let self else { return }
+        Task { await self.enqueueLifecycle(name: StandardSignals.didBecomeActive) }
+      }
+      didEnterBackgroundToken = NotificationCenter.default.addObserver(
+        forName: NSApplication.didResignActiveNotification,
+        object: nil,
+        queue: nil
+      ) { [weak self] _ in
+        guard let self else { return }
+        Task { await self.enqueueLifecycle(name: StandardSignals.didEnterBackground) }
+      }
+    #endif
+  }
+
+  /// Used by lifecycle observers and by tests.
+  func enqueueLifecycle(name: String) {
+    enqueue(name: name, properties: nil)
   }
 
   func enqueue(name: String, properties: [String: String]?) {
@@ -60,7 +130,7 @@ actor SignalQueue {
         signals.removeFirst()
       case .rateLimited(let seconds):
         logger.debug("Signal rate limited; retry in \(seconds)s")
-        try? await sleep(TimeInterval(seconds))
+        await sleep(TimeInterval(seconds))
         return
       case .clientError(let message):
         logger.warning("Dropped signal after client error: \(message)")

@@ -171,6 +171,7 @@ public final class RocketSales: @unchecked Sendable {
       revenueCat: revenueCat,
       deviceIdentity: device,
       logger: logger,
+      trackAppLifecycle: configuration.trackAppLifecycle,
       sleep: sleep ?? defaultSleep,
       now: self.now
     )
@@ -185,6 +186,7 @@ public final class RocketSales: @unchecked Sendable {
 
     Task {
       await queue.startLifecycleObservation()
+      await signalQueue.startLifecycleObservation()
       await queue.flush()
     }
   }
