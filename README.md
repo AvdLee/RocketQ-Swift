@@ -1,18 +1,18 @@
-# RocketSales Swift SDK
+# RocketQ Swift SDK
 
 ![Swift](https://img.shields.io/badge/Swift-6.0-orange.svg)
 ![Platforms](https://img.shields.io/badge/Platforms-iOS%2015%20%7C%20macOS%2012%20%7C%20tvOS%2015%20%7C%20watchOS%208%20%7C%20visionOS%201-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
-![CI](https://img.shields.io/github/actions/workflow/status/AvdLee/RocketSales-Swift/ci.yml?branch=main&label=CI)
+![CI](https://img.shields.io/github/actions/workflow/status/AvdLee/RocketQ-Swift/ci.yml?branch=main&label=CI)
 
-RocketSales turns subscription lifecycle events into email. This Swift package collects the email address a customer enters in your app, stores it in RevenueCat, and registers a double opt-in signup with the RocketSales backend. Only confirmed addresses receive lifecycle email.
+RocketQ turns subscription lifecycle events into email. This Swift package collects the email address a customer enters in your app, stores it in RevenueCat, and registers a double opt-in signup with the RocketQ backend. Only confirmed addresses receive lifecycle email.
 
 ## Installation
 
 Add the package in Xcode (**File → Add Package Dependencies**) or in your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/AvdLee/RocketSales-Swift", from: "0.2.1")
+.package(url: "https://github.com/AvdLee/RocketQ-Swift", from: "0.4.0")
 ```
 
 This repository is private. Xcode must have access to your GitHub account (or a token with `repo` scope) to resolve the package.
@@ -21,10 +21,10 @@ This repository is private. Xcode must have access to your GitHub account (or a 
 
 ```swift
 import RevenueCat
-import RocketSales
+import RocketQ
 
 // After Purchases.configure(...)
-RocketSales.configure(
+RocketQ.configure(
     apiKey: "rs_pub_...",
     revenueCat: RevenueCatLink(
         appUserID: { Purchases.isConfigured ? Purchases.shared.appUserID : nil },
@@ -33,28 +33,28 @@ RocketSales.configure(
 )
 
 // After the customer opts in on your sign-up form
-RocketSales.shared.collect(
+RocketQ.shared.collect(
     email: email,
     consentText: "Email me about my account and trial"
 )
 ```
 
-UIKit: call `RocketSales.configure` from `application(_:didFinishLaunchingWithOptions:)` after RevenueCat is configured.
+UIKit: call `RocketQ.configure` from `application(_:didFinishLaunchingWithOptions:)` after RevenueCat is configured.
 
 ## Let your AI agent set it up
 
 ```text
-Add the Swift package https://github.com/AvdLee/RocketSales-Swift (from 0.2.1) to my iOS app.
-After Purchases.configure, call RocketSales.configure(apiKey: "rs_pub_...", revenueCat: RevenueCatLink(appUserID: { Purchases.isConfigured ? Purchases.shared.appUserID : nil }, setEmail: { Purchases.shared.attribution.setEmail($0) })) with my RocketSales public key.
-When the user submits the optional email field on onboarding, call RocketSales.shared.collect(email:consentText:)
+Add the Swift package https://github.com/AvdLee/RocketQ-Swift (from 0.4.0) to my iOS app.
+After Purchases.configure, call RocketQ.configure(apiKey: "rs_pub_...", revenueCat: RevenueCatLink(appUserID: { Purchases.isConfigured ? Purchases.shared.appUserID : nil }, setEmail: { Purchases.shared.attribution.setEmail($0) })) with my RocketQ public key.
+When the user submits the optional email field on onboarding, call RocketQ.shared.collect(email:consentText:)
 with consent copy like "Email me about my account and trial". Do not require email to use the app.
 ```
 
 ## How double opt-in works
 
 1. Your app calls `collect(email:consentText:)`.
-2. The SDK sends the email to RevenueCat (`setEmail`) and enqueues a signup for RocketSales.
-3. RocketSales emails a confirmation link to that address.
+2. The SDK sends the email to RevenueCat (`setEmail`) and enqueues a signup for RocketQ.
+3. RocketQ emails a confirmation link to that address.
 4. Only after the customer confirms do they receive lifecycle email from your sequences.
 
 ## Signals
@@ -62,7 +62,7 @@ with consent copy like "Email me about my account and trial". Do not require ema
 Post in-app events for experiment timing and future lifecycle triggers:
 
 ```swift
-RocketSales.shared.signal("first_compress_complete", properties: ["codec": "hevc"])
+RocketQ.shared.signal("first_compress_complete", properties: ["codec": "hevc"])
 ```
 
 By default the SDK also posts foreground/background activity (no extra code):
@@ -93,29 +93,29 @@ We do **not** use IDFA, IDFV, or ATT.
 
 ## Debugging
 
-- Use `RocketSales.configure(apiKey:logLevel: .debug)` for verbose `os.Logger` output.
+- Use `RocketQ.configure(apiKey:logLevel: .debug)` for verbose `os.Logger` output.
 - Invalid API keys (must start with `rs_pub_`) disable the SDK without crashing.
-- Pending signups persist under Application Support `RocketSales/` and flush on launch, foreground, background, and when the network returns.
+- Pending signups persist under Application Support `RocketQ/` and flush on launch, foreground, background, and when the network returns.
 
 ## Security model
 
 - Ship the **public** write-only key (`rs_pub_...`) in the app binary.
-- RocketSales enforces rate limits and bundle ID checks server-side.
-- Rotate compromised keys in the RocketSales dashboard.
+- RocketQ enforces rate limits and bundle ID checks server-side.
+- Rotate compromised keys in the RocketQ dashboard.
 
 ## FAQ
 
 **Do I need this if I only use RevenueCat email?**  
-RocketSales adds double opt-in and connects your in-app email capture to lifecycle sequences.
+RocketQ adds double opt-in and connects your in-app email capture to lifecycle sequences.
 
 **Why `RevenueCatLink` instead of a RevenueCat dependency?**  
-SwiftPM rejects an app that links both `purchases-ios` and `purchases-ios-spm`. RocketSales imports neither, so it works with whichever one your app uses.
+SwiftPM rejects an app that links both `purchases-ios` and `purchases-ios-spm`. RocketQ imports neither, so it works with whichever one your app uses.
 
 **What if RevenueCat is not configured yet?**  
 `collect` logs an error and skips the signup until `Purchases.configure` has run.
 
 **Can I use a custom endpoint?**  
-Yes — pass `Configuration(endpoint: ...)` to `RocketSales.configure(_:)`.
+Yes — pass `Configuration(endpoint: ...)` to `RocketQ.configure(_:)`.
 
 ## License
 

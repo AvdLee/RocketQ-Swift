@@ -1,7 +1,7 @@
 import Foundation
 
-public final class RocketSales: @unchecked Sendable {
-  public static let shared = RocketSales()
+public final class RocketQ: @unchecked Sendable {
+  public static let shared = RocketQ()
 
   private let lock = NSLock()
   private var isActive = false
@@ -123,7 +123,7 @@ public final class RocketSales: @unchecked Sendable {
     let logger = Logger(level: configuration.logLevel)
 
     guard configuration.apiKey.hasPrefix("rs_pub_") else {
-      logger.error("Invalid RocketSales API key; expected prefix rs_pub_. SDK is disabled.")
+      logger.error("Invalid RocketQ API key; expected prefix rs_pub_. SDK is disabled.")
       lock.lock()
       isActive = false
       queue = nil
@@ -146,7 +146,7 @@ public final class RocketSales: @unchecked Sendable {
     let directory =
       storageDirectory
       ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        .appendingPathComponent("RocketSales", isDirectory: true)
+        .appendingPathComponent("RocketQ", isDirectory: true)
 
     let urlSession = session ?? .shared
     let apiClient = APIClient(

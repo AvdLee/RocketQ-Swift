@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "RocketSales",
+    name: "RocketQ",
     platforms: [
         .iOS(.v15),
         .macOS(.v12),
@@ -12,19 +12,19 @@ let package = Package(
         .visionOS(.v1),
     ],
     products: [
-        .library(name: "RocketSales", targets: ["RocketSales"]),
+        .library(name: "RocketQ", targets: ["RocketQ"]),
     ],
     dependencies: [],
     targets: [
         .target(
-            name: "RocketSales",
+            name: "RocketQ",
             swiftSettings: [
                 .swiftLanguageMode(.v6),
             ]
         ),
         .testTarget(
-            name: "RocketSalesTests",
-            dependencies: ["RocketSales"],
+            name: "RocketQTests",
+            dependencies: ["RocketQ"],
             swiftSettings: [
                 .swiftLanguageMode(.v6),
             ]

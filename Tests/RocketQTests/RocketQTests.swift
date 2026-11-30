@@ -1,11 +1,11 @@
 import Foundation
 import Testing
-@testable import RocketSales
+@testable import RocketQ
 
 @Suite(.serialized)
-struct RocketSalesIntegrationTests {
+struct RocketQIntegrationTests {
   @Test func invalidAPIKeyBecomesNoOp() async {
-    let sdk = RocketSales.shared
+    let sdk = RocketQ.shared
     sdk.resetForTesting()
 
     sdk.apply(
@@ -28,7 +28,7 @@ struct RocketSalesIntegrationTests {
   }
 
   @Test func cooldownDedupesRapidResubmits() async throws {
-    let sdk = RocketSales.shared
+    let sdk = RocketQ.shared
     sdk.resetForTesting()
     let clock = TestClock()
     let fake = FakeRevenueCatBridge()
@@ -57,7 +57,7 @@ struct RocketSalesIntegrationTests {
   }
 
   @Test func collectSetsRevenueCatEmailAndEnqueuesSignup() async throws {
-    let sdk = RocketSales.shared
+    let sdk = RocketQ.shared
     sdk.resetForTesting()
     let fake = FakeRevenueCatBridge()
     let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

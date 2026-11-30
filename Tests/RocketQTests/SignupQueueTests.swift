@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import RocketSales
+@testable import RocketQ
 
 @Suite(.serialized)
 struct SignupQueueTests {

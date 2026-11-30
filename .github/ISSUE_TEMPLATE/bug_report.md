@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a problem with the RocketSales Swift SDK
+about: Report a problem with the RocketQ Swift SDK
 title: ''
 labels: bug
 ---

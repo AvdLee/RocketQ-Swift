@@ -6,7 +6,7 @@ struct DeviceIdentity: Sendable {
   private let account: String
 
   init(
-    service: String = "com.rockettools.RocketSales",
+    service: String = "com.rockettools.RocketQ",
     account: String = "device-id",
     userDefaults: UserDefaults? = nil
   ) {

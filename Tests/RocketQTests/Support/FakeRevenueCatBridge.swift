@@ -1,5 +1,5 @@
 import Foundation
-@testable import RocketSales
+@testable import RocketQ
 
 final class FakeRevenueCatBridge: RevenueCatBridge, @unchecked Sendable {
   var isConfigured: Bool

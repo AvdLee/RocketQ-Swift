@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve the RocketSales Swift SDK.
+Thanks for helping improve the RocketQ Swift SDK.
 
 ## Development setup
 

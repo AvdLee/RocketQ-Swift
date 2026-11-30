@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for the RocketSales Swift SDK
+about: Suggest an idea for the RocketQ Swift SDK
 title: ''
 labels: enhancement
 ---

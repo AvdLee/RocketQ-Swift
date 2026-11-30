@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import RocketSales
+@testable import RocketQ
 
 @Suite(.serialized)
 struct APIClientTests {
@@ -29,7 +29,7 @@ struct APIClientTests {
     #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer rs_pub_test")
     #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
     #expect(request.value(forHTTPHeaderField: "X-Platform") == "macos")
-    #expect(request.value(forHTTPHeaderField: "X-Version") == "0.3.1")
+    #expect(request.value(forHTTPHeaderField: "X-Version") == "0.4.0")
     #expect(request.value(forHTTPHeaderField: "X-Idempotency-Key") == signup.id.uuidString.lowercased())
 
     let bodyData = try #require(requestBodyData(from: request))

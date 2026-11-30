@@ -1,6 +1,6 @@
 import Foundation
 
-/// Connects RocketSales to your RevenueCat setup without linking RevenueCat itself.
+/// Connects RocketQ to your RevenueCat setup without linking RevenueCat itself.
 ///
 /// A package that depends on `purchases-ios` cannot be used in an app that uses `purchases-ios-spm`
 /// (SwiftPM rejects the duplicate targets), so the SDK takes two closures instead of importing RevenueCat.

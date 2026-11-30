@@ -187,7 +187,7 @@ actor SignupQueue {
       guard path.status == .satisfied, let self else { return }
       Task { await self.flush() }
     }
-    monitor.start(queue: DispatchQueue(label: "com.rockettools.RocketSales.network"))
+    monitor.start(queue: DispatchQueue(label: "com.rockettools.RocketQ.network"))
     pathMonitor = monitor
   }
 }

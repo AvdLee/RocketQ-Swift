@@ -8,7 +8,7 @@ struct Logger: Sendable {
     self.level = level
   }
 
-  private let log = os.Logger(subsystem: "com.rockettools.RocketSales", category: "RocketSales")
+  private let log = os.Logger(subsystem: "com.rockettools.RocketQ", category: "RocketQ")
 
   func debug(_ message: String) {
     guard shouldLog(.debug) else { return }

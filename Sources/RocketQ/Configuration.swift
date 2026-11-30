@@ -10,7 +10,7 @@ public struct Configuration: Sendable {
 
   public init(
     apiKey: String,
-    endpoint: URL = URL(string: "https://sales.rockettools.app")!,
+    endpoint: URL = URL(string: "https://dash.rocketq.app")!,
     logLevel: LogLevel = .warning,
     isEnabled: Bool = true,
     trackAppLifecycle: Bool = true
