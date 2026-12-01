@@ -1,40 +1,25 @@
 import Foundation
 
-final class SleepRecorder: @unchecked Sendable {
-  private let lock = NSLock()
-  private(set) var values: [TimeInterval] = []
+@testable import RocketQ
 
-  func record(_ seconds: TimeInterval) {
-    lock.lock()
-    values.append(seconds)
-    lock.unlock()
+/// A manually advanced clock, in milliseconds since the Unix epoch.
+final class TestClock: Sendable {
+  private let storage: Locked<Int>
+
+  init(startMs: Int = 1_700_000_000_000) {
+    storage = Locked(startMs)
   }
-}
-
-final class CounterBox: @unchecked Sendable {
-  private let lock = NSLock()
-  private(set) var value = 0
-
-  func increment() {
-    lock.lock()
-    value += 1
-    lock.unlock()
-  }
-}
-
-final class TestClock: @unchecked Sendable {
-  private let lock = NSLock()
-  private var currentMs = 1_700_000_000_000
 
   func nowMs() -> Int {
-    lock.lock()
-    defer { lock.unlock() }
-    return currentMs
+    storage.withLock { $0 }
   }
 
   func advance(ms: Int) {
-    lock.lock()
-    currentMs += ms
-    lock.unlock()
+    storage.withLock { $0 += ms }
+  }
+
+  /// A `NowFunction` backed by this clock.
+  var now: NowFunction {
+    { [self] in nowMs() }
   }
 }

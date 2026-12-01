@@ -1,0 +1,58 @@
+included:
+  - Sources
+  - Tests
+excluded:
+  - .build
+  - .swiftpm
+
+# Formatting (indentation, wrapping, trailing commas, import order) belongs to `swift format`.
+# SwiftLint covers correctness, API design, and documentation.
+disabled_rules:
+  - line_length
+  - trailing_comma
+  - opening_brace
+  - todo
+
+opt_in_rules:
+  - closure_spacing
+  - contains_over_first_not_nil
+  - discouraged_optional_boolean
+  - empty_count
+  - explicit_init
+  - fatal_error_message
+  - first_where
+  - implicit_return
+  - last_where
+  - missing_docs
+  - modifier_order
+  - overridden_super_call
+  - private_action
+  - private_outlet
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - unneeded_parentheses_in_closure_argument
+  - unowned_variable_capture
+  - vertical_whitespace_closing_braces
+
+# Public API must be documented; internal types are documented on a best-effort basis.
+missing_docs:
+  warning:
+    - open
+    - public
+
+identifier_name:
+  min_length: 2
+  excluded:
+    - id
+
+type_body_length:
+  warning: 250
+  error: 400
+
+function_body_length:
+  warning: 60
+  error: 100
+
+file_length:
+  warning: 300
+  error: 500
