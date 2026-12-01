@@ -15,12 +15,12 @@ concurrency:
 jobs:
   lint:
     name: Format and lint
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '27.2'
       - name: Install SwiftLint
         run: command -v swiftlint >/dev/null || brew install swiftlint
       - name: Check formatting and lint rules
@@ -28,22 +28,22 @@ jobs:
 
   test:
     name: Test (macOS)
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '27.2'
       - name: Test
         run: swift test
 
   build-ios:
     name: Build (iOS)
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: '27.2'
       - name: Build for iOS
         run: xcodebuild build -scheme RocketQ -destination 'generic/platform=iOS'
