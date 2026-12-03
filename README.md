@@ -1,3 +1,9 @@
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset=".github/banner/banner-dark.png">
+	<source media="(prefers-color-scheme: light)" srcset=".github/banner/banner-light.png">
+	<img alt="RocketQ Swift SDK: lifecycle emails for your app, at the right time. Shows the rocketq.app website and the RocketQ dashboard." src=".github/banner/banner-light.png">
+</picture>
+
 # RocketQ Swift SDK
 
 [![Swift](https://img.shields.io/badge/Swift-6.4-orange.svg)](https://www.swift.org)
