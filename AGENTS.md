@@ -37,7 +37,7 @@ Code is indented with **tabs** (`.swift-format`, `.editorconfig`); `Scripts/lint
 
 `README.md` shows `.github/banner/banner-light.png` and `banner-dark.png` (1280x640 at 2x, picked by `prefers-color-scheme`). Only the rendered PNGs live in this repo. The source (HTML, Inter Display font, website and dashboard screenshots) and the render script live in the RocketQ repository, which is normally checked out next to this one at `../RocketQ`:
 
-- If `../RocketQ` exists and the banner needs to change (copy, look, or a refreshed screenshot), edit `../RocketQ/scripts/readme-banner/banner.html` and run `../RocketQ/scripts/readme-banner/render.sh`. It writes both PNGs into `.github/banner/` here by default.
+- If `../RocketQ` exists and the banner needs to change (copy, look, or a refreshed screenshot), edit `../RocketQ/scripts/readme-banner/banner.html` and run `../RocketQ/scripts/readme-banner/render.sh sdk`. It writes both PNGs into `.github/banner/` here by default.
 - Retake the dashboard shots first (`npm run site:product-shots` in `../RocketQ`) when the dashboard changed, and pass `--refresh-website` to `render.sh` to retake the website pictures from rocketq.app.
 - Commit the changed PNGs here and the source changes in the RocketQ repository. Keep each PNG under 1 MB.
 - If `../RocketQ` does not exist, do not recreate the banner by hand. Ask the user for the checkout.

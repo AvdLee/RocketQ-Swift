@@ -20,15 +20,38 @@ The SDK is open source under the MIT license. Sending lifecycle email requires a
 - iOS 15, macOS 12, tvOS 15, watchOS 9, or visionOS 1 and later
 - [RevenueCat](https://www.revenuecat.com) configured in your app
 
-## Installation
+## Quick start
 
-Add the package in Xcode (**File → Add Package Dependencies**) or in your `Package.swift`:
+The fastest way to set up RocketQ is with the [RocketQ agent skill](https://github.com/AvdLee/RocketQ-Agent-Skill). It teaches your coding agent to add this package, configure it after `Purchases.configure`, collect the email address after your sign-up form, and validate the result in a Debug build. It can also improve your email sign-up form and operate RocketQ through its MCP server.
+
+1. **Install the skill.** For any tool that supports the skills CLI:
+
+   ```bash
+   npx skills@latest add https://github.com/AvdLee/RocketQ-Agent-Skill.git --skill rocketq
+   ```
+
+   The [skill's README](https://github.com/AvdLee/RocketQ-Agent-Skill#install) has install steps for Claude Code, Cursor, and Codex too.
+
+2. **Paste the setup prompt into your agent.** RocketQ onboarding gives you a prompt with your app name, public key, and package version filled in. Without it, use this one and replace the key:
+
+   ```text
+   Use the RocketQ agent skill to add the Swift package https://github.com/AvdLee/RocketQ-Swift (from 1.0.0) to my iOS app.
+   Configure it with my RocketQ public key rq_pub_... after Purchases.configure, and call RocketQ.shared.collect(email:consentText:)
+   when the user submits the optional email field on onboarding, with consent copy like "Email me about my account and trial".
+   Do not require email to use the app.
+   ```
+
+The agent shows you what it changes. If your app has no email field, it tells you instead of inventing one.
+
+## Manual setup
+
+Prefer to wire it up yourself? Add the package in Xcode (**File → Add Package Dependencies**) or in your `Package.swift`:
 
 ```swift
 .package(url: "https://github.com/AvdLee/RocketQ-Swift", from: "1.0.0")
 ```
 
-## Quick start
+Then configure RocketQ once and call `collect` after the customer opts in:
 
 ```swift
 import RevenueCat
@@ -51,15 +74,6 @@ RocketQ.shared.collect(
 ```
 
 UIKit: call `RocketQ.configure` from `application(_:didFinishLaunchingWithOptions:)` after RevenueCat is configured.
-
-## Let your AI agent set it up
-
-```text
-Add the Swift package https://github.com/AvdLee/RocketQ-Swift (from 1.0.0) to my iOS app.
-After Purchases.configure, call RocketQ.configure(apiKey: "rq_pub_...", revenueCat: RevenueCatLink(appUserID: { Purchases.isConfigured ? Purchases.shared.appUserID : nil }, setEmail: { Purchases.shared.attribution.setEmail($0) })) with my RocketQ public key.
-When the user submits the optional email field on onboarding, call RocketQ.shared.collect(email:consentText:)
-with consent copy like "Email me about my account and trial". Do not require email to use the app.
-```
 
 ## How double opt-in works
 
