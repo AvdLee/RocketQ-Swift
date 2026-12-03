@@ -17,6 +17,11 @@ struct DeviceIdentityTests {
 			kSecAttrAccount as String: "device-id",
 		]
 		SecItemDelete(query as CFDictionary)
+		#if os(macOS)
+		var dataProtectionQuery = query
+		dataProtectionQuery[kSecUseDataProtectionKeychain as String] = true
+		SecItemDelete(dataProtectionQuery as CFDictionary)
+		#endif
 	}
 
 	@Test("The identifier is a lowercase UUID")
@@ -53,4 +58,22 @@ struct DeviceIdentityTests {
 
 		#expect(DeviceIdentity(service: serviceA).deviceID() != DeviceIdentity(service: serviceB).deviceID())
 	}
+
+	#if os(macOS)
+	@Test("An identifier from the legacy macOS Keychain is kept")
+	func legacyKeychainIdentifierIsKept() {
+		let service = makeService()
+		defer { deleteKeychainItem(service: service) }
+		let legacyID = UUID().uuidString.lowercased()
+		let attributes: [String: Any] = [
+			kSecClass as String: kSecClassGenericPassword,
+			kSecAttrService as String: service,
+			kSecAttrAccount as String: "device-id",
+			kSecValueData as String: Data(legacyID.utf8),
+		]
+		SecItemAdd(attributes as CFDictionary, nil)
+
+		#expect(DeviceIdentity(service: service).deviceID() == legacyID)
+	}
+	#endif
 }
