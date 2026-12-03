@@ -23,6 +23,7 @@ Code is indented with **tabs** (`.swift-format`, `.editorconfig`); `Scripts/lint
 - **One concept per file**, grouped by folder: `Public/` (API surface), `Networking/`, `Delivery/`, `Support/`. Keep files small.
 - **Never log or expose email addresses** or other personal data. No IDFA, IDFV, or ATT.
 - **Deployment targets:** iOS 15, macOS 12, tvOS 15, watchOS 9, visionOS 1. Gate newer APIs with `#available`; do not raise the minimums without discussion.
+- **Changelog:** every user-visible change (fix, feature, behaviour or platform change) needs an entry in `CHANGELOG.md` under `## [Unreleased]`, in the same change. Use the Keep a Changelog headings (`Added`, `Changed`, `Fixed`, `Removed`). Internal-only changes (tests, CI, refactors) do not need one.
 - **Public API changes** are source-breaking for customers: avoid them, and update `README.md` when behaviour changes.
 
 ## Tests
@@ -44,4 +45,4 @@ Code is indented with **tabs** (`.swift-format`, `.editorconfig`); `Scripts/lint
 
 ## Releasing
 
-Bump `SDKVersion.version` in `Sources/RocketQ/Support/SDKVersion.swift`, then tag the same version. The README install snippet and the AI-agent prompt reference the latest version.
+Rename `## [Unreleased]` in `CHANGELOG.md` to the new version and date (and add a fresh empty `[Unreleased]` section plus the compare links at the bottom), bump `SDKVersion.version` in `Sources/RocketQ/Support/SDKVersion.swift`, then tag the same version and create a GitHub release with the changelog entry as notes. The README install snippet and the AI-agent prompt reference the latest version.
