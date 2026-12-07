@@ -35,7 +35,7 @@ The fastest way to set up RocketQ is with the [RocketQ agent skill](https://gith
 2. **Paste the setup prompt into your agent.** RocketQ onboarding gives you a prompt with your app name, public key, and package version filled in. Without it, use this one and replace the key:
 
    ```text
-   Use the RocketQ agent skill to add the Swift package https://github.com/AvdLee/RocketQ-Swift (from 1.0.1) to my iOS app.
+   Use the RocketQ agent skill to add the Swift package https://github.com/AvdLee/RocketQ-Swift (from 1.0.2) to my iOS app.
    Configure it with my RocketQ public key rq_pub_... after Purchases.configure, and call RocketQ.shared.collect(email:consentText:)
    when the user submits the optional email field on onboarding, with consent copy like "Email me about my account and trial".
    Do not require email to use the app.
@@ -48,7 +48,7 @@ The agent shows you what it changes. If your app has no email field, it tells yo
 Prefer to wire it up yourself? Add the package in Xcode (**File → Add Package Dependencies**) or in your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/AvdLee/RocketQ-Swift", from: "1.0.1")
+.package(url: "https://github.com/AvdLee/RocketQ-Swift", from: "1.0.2")
 ```
 
 Then configure RocketQ once and call `collect` after the customer opts in:
@@ -102,7 +102,7 @@ The SDK sends:
 | --- | --- |
 | Email and the `consentText` you pass | Double opt-in, lifecycle email, and proof of what the customer agreed to |
 | RevenueCat `app_user_id` | Tie signup to the subscription customer |
-| Random device ID (Keychain) | Deduplication and abuse resistance. Keychain items usually survive a reinstall |
+| Random device ID (Keychain) | Deduplication and abuse resistance. Keychain items usually survive a reinstall. On macOS builds without a Keychain entitlement it is kept in `UserDefaults` instead, and does not survive a reinstall |
 | Debug / release flag | Environment separation |
 | Your app's bundle ID, platform, and SDK version | Server-side key checks and diagnostics |
 | Signal name, properties, and timestamps | Only when you call `signal(_:properties:)`. Never put personal data in properties |

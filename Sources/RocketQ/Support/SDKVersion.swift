@@ -3,5 +3,5 @@
 /// Keep this in sync with the Git tag when cutting a release.
 enum SDKVersion {
 	/// The semantic version of this SDK release.
-	static let version = "1.0.1"
+	static let version = "1.0.2"
 }

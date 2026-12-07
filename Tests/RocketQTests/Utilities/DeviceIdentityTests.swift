@@ -24,6 +24,22 @@ struct DeviceIdentityTests {
 		#endif
 	}
 
+	#if os(macOS)
+	private func makeIdentity(service: String, suite: String) -> DeviceIdentity {
+		DeviceIdentity(service: service, defaultsSuiteName: suite)
+	}
+
+	/// A defaults suite that the test removes again with `cleanUp()`.
+	private struct TestDefaults {
+		let suite = "app.rocketq.sdk.tests.\(UUID().uuidString)"
+		var defaults: UserDefaults { UserDefaults(suiteName: suite)! }
+
+		func cleanUp() {
+			defaults.removePersistentDomain(forName: suite)
+		}
+	}
+	#endif
+
 	@Test("The identifier is a lowercase UUID")
 	func identifierFormat() throws {
 		let service = makeService()
@@ -63,7 +79,11 @@ struct DeviceIdentityTests {
 	@Test("An identifier from the legacy macOS Keychain is kept")
 	func legacyKeychainIdentifierIsKept() {
 		let service = makeService()
-		defer { deleteKeychainItem(service: service) }
+		let testDefaults = TestDefaults()
+		defer {
+			deleteKeychainItem(service: service)
+			testDefaults.cleanUp()
+		}
 		let legacyID = UUID().uuidString.lowercased()
 		let attributes: [String: Any] = [
 			kSecClass as String: kSecClassGenericPassword,
@@ -73,7 +93,57 @@ struct DeviceIdentityTests {
 		]
 		SecItemAdd(attributes as CFDictionary, nil)
 
-		#expect(DeviceIdentity(service: service).deviceID() == legacyID)
+		#expect(makeIdentity(service: service, suite: testDefaults.suite).deviceID() == legacyID)
+		#expect(makeIdentity(service: service, suite: testDefaults.suite).deviceID() == legacyID)
+	}
+
+	@Test("An identifier kept in UserDefaults is used and stays stable")
+	func userDefaultsIdentifierIsUsed() {
+		let service = makeService()
+		let testDefaults = TestDefaults()
+		defer {
+			deleteKeychainItem(service: service)
+			testDefaults.cleanUp()
+		}
+		let storedID = UUID().uuidString.lowercased()
+		testDefaults.defaults.set(storedID, forKey: "\(service).device-id")
+
+		#expect(makeIdentity(service: service, suite: testDefaults.suite).deviceID() == storedID)
+		#expect(makeIdentity(service: service, suite: testDefaults.suite).deviceID() == storedID)
+	}
+
+	@Test("The identifier is stable across instances sharing the same defaults")
+	func identifierIsStableWithInjectedDefaults() {
+		let service = makeService()
+		let testDefaults = TestDefaults()
+		defer {
+			deleteKeychainItem(service: service)
+			testDefaults.cleanUp()
+		}
+
+		let identifier = makeIdentity(service: service, suite: testDefaults.suite).deviceID()
+
+		#expect(makeIdentity(service: service, suite: testDefaults.suite).deviceID() == identifier)
+	}
+
+	@Test("The legacy Keychain is never written to")
+	func legacyKeychainIsNotWritten() {
+		let service = makeService()
+		let testDefaults = TestDefaults()
+		defer {
+			deleteKeychainItem(service: service)
+			testDefaults.cleanUp()
+		}
+
+		_ = makeIdentity(service: service, suite: testDefaults.suite).deviceID()
+
+		let query: [String: Any] = [
+			kSecClass as String: kSecClassGenericPassword,
+			kSecAttrService as String: service,
+			kSecAttrAccount as String: "device-id",
+			kSecMatchLimit as String: kSecMatchLimitOne,
+		]
+		#expect(SecItemCopyMatching(query as CFDictionary, nil) == errSecItemNotFound)
 	}
 	#endif
 }

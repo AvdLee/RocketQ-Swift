@@ -5,6 +5,21 @@ All notable changes to the RocketQ Swift SDK are documented here. The format fol
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-07
+
+### Fixed
+
+- On macOS, apps without a Keychain entitlement (for example development builds without a provisioning profile) no
+  longer fall back to the legacy file-based Keychain, which asked for the login password after every code signature
+  change. The random device ID is kept in `UserDefaults` instead, and moves into the data protection Keychain as soon as
+  the app has the entitlement.
+
+### Changed
+
+- The privacy manifest declares the `UserDefaults` required-reason API (`CA92.1`).
+- Without a Keychain entitlement, the device ID no longer survives an app reinstall, because `UserDefaults` is removed
+  with the app.
+
 ## [1.0.1] - 2026-12-03
 
 ### Fixed
@@ -30,6 +45,7 @@ First public release of the RocketQ Swift SDK.
 - No dependencies, no IDFA/IDFV/ATT. Ships a privacy manifest.
 - Supports iOS 15, macOS 12, tvOS 15, watchOS 9, visionOS 1.
 
-[Unreleased]: https://github.com/AvdLee/RocketQ-Swift/compare/1.0.1...HEAD
+[Unreleased]: https://github.com/AvdLee/RocketQ-Swift/compare/1.0.2...HEAD
+[1.0.2]: https://github.com/AvdLee/RocketQ-Swift/compare/1.0.1...1.0.2
 [1.0.1]: https://github.com/AvdLee/RocketQ-Swift/compare/1.0.0...1.0.1
 [1.0.0]: https://github.com/AvdLee/RocketQ-Swift/releases/tag/1.0.0

@@ -34,7 +34,7 @@ The SDK is open source (MIT). The backend is a separate, closed-source service.
 
 - **No dependencies.** RocketQ must never import RevenueCat or any third-party package. SwiftPM rejects apps that link both `purchases-ios` and `purchases-ios-spm`, which is why the host app passes closures via `RevenueCatLink`.
 - **Never crash or block the host app.** No `fatalError`, `try!`, or force unwraps on runtime data. Public methods return immediately, never throw, and do their work in the background. Failures are logged and swallowed.
-- **Privacy.** Never log email addresses, App User IDs, or API keys. Never use IDFA, IDFV, or ATT. The only identifiers sent are the RevenueCat App User ID and a random per-install ID stored in the Keychain.
+- **Privacy.** Never log email addresses, App User IDs, or API keys. Never use IDFA, IDFV, or ATT. The only identifiers sent are the RevenueCat App User ID and a random per-install ID stored in the Keychain (on macOS builds without a Keychain entitlement: `UserDefaults`).
 - **Consent.** The SDK must not email-enable anyone without double opt-in, and must not make email required for using the host app.
 - **Idempotency.** Every signup and signal has a stable `id` that is sent as `X-Idempotency-Key`. Retries must reuse it; never regenerate it.
 - **Stay simple.** Do not reintroduce queues, timers, or background retry loops. A newer signup may replace the pending one while a request is in flight, so after any `await` compare by `id` before clearing state.
