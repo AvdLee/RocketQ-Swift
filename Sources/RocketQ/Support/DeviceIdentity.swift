@@ -20,10 +20,30 @@ struct DeviceIdentity: Sendable {
 	private let service: String
 	private let cache = Locked<String?>(nil)
 
+	#if os(macOS)
+	/// The `UserDefaults` suite that holds the identifier when the data protection Keychain is unavailable (see `save`).
+	/// `nil` means the app's standard defaults. A name is stored because `UserDefaults` is not `Sendable`.
+	private let defaultsSuiteName: String?
+
+	/// Creates an identity store for the given Keychain `service`.
+	///
+	/// `defaultsSuiteName` selects the `UserDefaults` fallback for macOS builds without a Keychain entitlement.
+	init(service: String = DeviceIdentity.defaultService, defaultsSuiteName: String? = nil) {
+		self.service = service
+		self.defaultsSuiteName = defaultsSuiteName
+	}
+
+	private var defaults: UserDefaults {
+		defaultsSuiteName.flatMap { UserDefaults(suiteName: $0) } ?? .standard
+	}
+
+	private var defaultsKey: String { "\(service).\(Self.account)" }
+	#else
 	/// Creates an identity store for the given Keychain `service`.
 	init(service: String = DeviceIdentity.defaultService) {
 		self.service = service
 	}
+	#endif
 
 	/// Returns the stored identifier, generating and persisting a new one on first use.
 	///
@@ -52,10 +72,17 @@ struct DeviceIdentity: Sendable {
 			return value
 		}
 		#if os(macOS)
+		if let value = defaults.string(forKey: defaultsKey) {
+			// Move it into the Keychain once the app has a Keychain entitlement, so the identifier stays the same.
+			if write(value) == errSecSuccess {
+				defaults.removeObject(forKey: defaultsKey)
+			}
+			return value
+		}
 		// Installs from before the move to the data protection Keychain still have the item in the legacy
 		// file-based Keychain. Carry the identifier over so the backend keeps seeing the same device.
 		if let value = read(legacy: true) {
-			write(value, legacy: false)
+			save(value)
 			return value
 		}
 		#endif
@@ -63,12 +90,14 @@ struct DeviceIdentity: Sendable {
 	}
 
 	private func save(_ value: String) {
-		let status = write(value, legacy: false)
+		let status = write(value)
 		#if os(macOS)
-		// Without a Keychain entitlement (for example unsigned or ad-hoc signed builds) the data protection
-		// Keychain refuses writes, so fall back to the legacy Keychain rather than losing the identifier.
+		// Without a Keychain entitlement (for example unsigned, ad-hoc signed or development-signed builds without a
+		// provisioning profile) the data protection Keychain refuses writes. Keep the identifier in `UserDefaults`
+		// instead of the legacy Keychain, which asks for the login password when the code signature changes. The
+		// identifier is random and not secret, so the only cost is that it does not survive an app reinstall.
 		if status == errSecMissingEntitlement {
-			write(value, legacy: true)
+			defaults.set(value, forKey: defaultsKey)
 		}
 		#endif
 	}
@@ -109,16 +138,16 @@ struct DeviceIdentity: Sendable {
 	}
 
 	@discardableResult
-	private func write(_ value: String, legacy: Bool) -> OSStatus {
+	private func write(_ value: String) -> OSStatus {
 		let data = Data(value.utf8)
-		var attributes = baseQuery(legacy: legacy)
+		var attributes = baseQuery(legacy: false)
 		attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 		attributes[kSecValueData as String] = data
 
 		let addStatus = SecItemAdd(attributes as CFDictionary, nil)
 		if addStatus == errSecDuplicateItem {
 			return SecItemUpdate(
-				baseQuery(legacy: legacy) as CFDictionary,
+				baseQuery(legacy: false) as CFDictionary,
 				[kSecValueData as String: data] as CFDictionary
 			)
 		}
