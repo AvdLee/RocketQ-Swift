@@ -24,7 +24,8 @@ struct APIClientTests {
 	@Test("Signup requests carry the expected headers and body")
 	func signupRequestShape() async throws {
 		let client = makeClient()
-		let signup = PendingSignup(email: "user@example.com", consentText: "ok", collectedAtMs: 123)
+		let signup = PendingSignup(
+			email: "user@example.com", consentText: "ok", collectedAtMs: 123, source: "onboarding", appVersion: "2.3.1")
 
 		let result = await submit(client, signup: signup)
 		#expect(result == .accepted)
@@ -45,6 +46,19 @@ struct APIClientTests {
 		#expect(body["consent_text"] as? String == "ok")
 		#expect(body["collected_at"] as? Int == 123)
 		#expect(body["environment"] as? String == ClientMetadata.environment)
+		#expect(body["source"] as? String == "onboarding")
+		#expect(body["app_version"] as? String == "2.3.1")
+	}
+
+	@Test("A signup without a source or app version leaves both out of the body")
+	func signupWithoutSourceOrAppVersion() async throws {
+		let client = makeClient()
+
+		_ = await submit(client)
+
+		let body = try #require(recorder.last?.jsonBody)
+		#expect(body["source"] == nil)
+		#expect(body["app_version"] == nil)
 	}
 
 	@Test("Signal requests go to /v1/signals with the signal payload")
@@ -63,6 +77,7 @@ struct APIClientTests {
 		#expect(body["name"] as? String == "first_export")
 		#expect(body["properties"] as? [String: String] == ["codec": "hevc"])
 		#expect(body["occurred_at"] as? Int == 456)
+		#expect(body["app_version"] as? String == ClientMetadata.appVersion)
 	}
 
 	@Test("Rejected statuses surface the server's error message", arguments: [400, 401, 403, 404, 422])

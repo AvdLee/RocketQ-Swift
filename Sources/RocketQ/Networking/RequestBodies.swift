@@ -8,6 +8,8 @@ struct SignupRequestBody: Encodable, Sendable {
 	let environment: String
 	let consentText: String?
 	let collectedAt: Int
+	let source: String?
+	let appVersion: String?
 
 	enum CodingKeys: String, CodingKey {
 		case email
@@ -16,6 +18,8 @@ struct SignupRequestBody: Encodable, Sendable {
 		case environment
 		case consentText = "consent_text"
 		case collectedAt = "collected_at"
+		case source
+		case appVersion = "app_version"
 	}
 }
 
@@ -27,6 +31,7 @@ struct SignalRequestBody: Encodable, Sendable {
 	let environment: String
 	let properties: [String: String]?
 	let occurredAt: Int?
+	let appVersion: String?
 
 	enum CodingKeys: String, CodingKey {
 		case name
@@ -35,6 +40,7 @@ struct SignalRequestBody: Encodable, Sendable {
 		case environment
 		case properties
 		case occurredAt = "occurred_at"
+		case appVersion = "app_version"
 	}
 }
 

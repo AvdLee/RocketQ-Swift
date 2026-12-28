@@ -33,7 +33,9 @@ struct APIClient: Sendable {
 			deviceID: deviceID,
 			environment: ClientMetadata.environment,
 			consentText: signup.consentText,
-			collectedAt: signup.collectedAtMs
+			collectedAt: signup.collectedAtMs,
+			source: signup.source,
+			appVersion: signup.appVersion
 		)
 		return await post(body, to: "signups", idempotencyKey: signup.id)
 	}
@@ -46,7 +48,8 @@ struct APIClient: Sendable {
 			deviceID: deviceID,
 			environment: ClientMetadata.environment,
 			properties: signal.properties,
-			occurredAt: signal.occurredAtMs
+			occurredAt: signal.occurredAtMs,
+			appVersion: ClientMetadata.appVersion
 		)
 		return await post(body, to: "signals", idempotencyKey: signal.id)
 	}

@@ -16,7 +16,7 @@ import Foundation
 /// )
 ///
 /// // After the customer opts in on your sign-up form
-/// RocketQ.shared.collect(email: email, consentText: "Email me about my account and trial")
+/// RocketQ.shared.collect(email: email, consentText: "Email me about my account and trial", source: "onboarding")
 /// ```
 ///
 /// All methods are safe to call from any thread. They never throw and never block: work happens in the background.
@@ -89,7 +89,10 @@ public final class RocketQ: Sendable {
 	/// - Parameters:
 	///   - email: The address the customer entered. Surrounding whitespace and letter case are normalized.
 	///   - consentText: The consent copy the customer agreed to, for example "Email me about my account and trial".
-	public func collect(email: String, consentText: String? = nil) {
+	///   - source: Where in your app you asked, for example `onboarding`, `settings` or `paywall`, so you can see
+	///     which screens collect addresses. Use a fixed name of at most 40 letters, numbers, `_`, `-`, `.` or `:`.
+	///     Anything else is left out. Never put personal data in it.
+	public func collect(email: String, consentText: String? = nil, source: String? = nil) {
 		guard let runtime = currentRuntime() else { return }
 
 		let normalized = EmailValidator.normalized(email)
@@ -108,7 +111,17 @@ public final class RocketQ: Sendable {
 		}
 
 		runtime.revenueCat.setEmail(normalized)
-		let signup = PendingSignup(email: normalized, consentText: consentText, collectedAtMs: runtime.now())
+		let cleanedSource = source.flatMap(SignupSource.cleaned)
+		if source != nil, cleanedSource == nil {
+			runtime.logger.warning("Left out the source: use at most 40 letters, numbers, _ - . or :")
+		}
+		let signup = PendingSignup(
+			email: normalized,
+			consentText: consentText,
+			collectedAtMs: runtime.now(),
+			source: cleanedSource,
+			appVersion: ClientMetadata.appVersion
+		)
 		Task {
 			await runtime.signupDelivery.submit(signup)
 		}

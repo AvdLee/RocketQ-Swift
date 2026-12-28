@@ -35,9 +35,10 @@ The fastest way to set up RocketQ is with the [RocketQ agent skill](https://gith
 2. **Paste the setup prompt into your agent.** RocketQ onboarding gives you a prompt with your app name, public key, and package version filled in. Without it, use this one and replace the key:
 
    ```text
-   Use the RocketQ agent skill to add the Swift package https://github.com/AvdLee/RocketQ-Swift (from 1.0.2) to my iOS app.
+   Use the RocketQ agent skill to add the Swift package https://github.com/AvdLee/RocketQ-Swift (from 1.1.0) to my iOS app.
    Configure it with my RocketQ public key rq_pub_... after Purchases.configure, and call RocketQ.shared.collect(email:consentText:)
-   when the user submits the optional email field on onboarding, with consent copy like "Email me about my account and trial".
+   when the user submits the optional email field on onboarding, with consent copy like "Email me about my account and trial"
+   and source "onboarding".
    Do not require email to use the app.
    ```
 
@@ -48,7 +49,7 @@ The agent shows you what it changes. If your app has no email field, it tells yo
 Prefer to wire it up yourself? Add the package in Xcode (**File → Add Package Dependencies**) or in your `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/AvdLee/RocketQ-Swift", from: "1.0.2")
+.package(url: "https://github.com/AvdLee/RocketQ-Swift", from: "1.1.0")
 ```
 
 Then configure RocketQ once and call `collect` after the customer opts in:
@@ -69,15 +70,18 @@ RocketQ.configure(
 // After the customer opts in on your sign-up form
 RocketQ.shared.collect(
     email: email,
-    consentText: "Email me about my account and trial"
+    consentText: "Email me about my account and trial",
+    source: "onboarding"
 )
 ```
+
+`source` is optional and says where you asked, for example `onboarding`, `settings` or `paywall`, so you can see which screens collect addresses. Use a fixed name of at most 40 letters, numbers, `_`, `-`, `.` or `:`. Never put personal data in it.
 
 UIKit: call `RocketQ.configure` from `application(_:didFinishLaunchingWithOptions:)` after RevenueCat is configured.
 
 ## How double opt-in works
 
-1. Your app calls `collect(email:consentText:)`.
+1. Your app calls `collect(email:consentText:source:)`.
 2. The SDK sends the email to RevenueCat (`setEmail`) and sends a signup to RocketQ. If that fails, the signup stays on disk and is retried.
 3. RocketQ emails a confirmation link to that address.
 4. Only after the customer confirms do they receive lifecycle email from your sequences.
@@ -105,6 +109,8 @@ The SDK sends:
 | Random device ID (Keychain) | Deduplication and abuse resistance. Keychain items usually survive a reinstall. On macOS builds without a Keychain entitlement it is kept in `UserDefaults` instead, and does not survive a reinstall |
 | Debug / release flag | Environment separation |
 | Your app's bundle ID, platform, and SDK version | Server-side key checks and diagnostics |
+| Your app's version | Seeing which releases collect addresses and send signals |
+| The `source` you pass to `collect` | Seeing where in your app addresses are collected |
 | Signal name, properties, and timestamps | Only when you call `signal(_:properties:)`. Never put personal data in properties |
 
 We do **not** use IDFA, IDFV, or ATT, and the SDK does not track users across apps or websites.
@@ -117,7 +123,7 @@ Until delivered, the pending email is stored in the app's `Application Support/R
 
 RocketQ is a tool; you decide what is collected and why. Before you ship:
 
-- Declare the collected data in your App Store privacy label: email address, user ID, and device ID, linked to the user and not used for tracking. The SDK ships a [privacy manifest](Sources/RocketQ/PrivacyInfo.xcprivacy) that Xcode merges into your app's privacy report.
+- Declare the collected data in your App Store privacy label: email address, user ID, device ID, and product interaction (signals and the `source` of a sign-up), linked to the user and not used for tracking. The SDK ships a [privacy manifest](Sources/RocketQ/PrivacyInfo.xcprivacy) that Xcode merges into your app's privacy report.
 - Mention RocketQ and RevenueCat as processors of customer data in your privacy policy.
 - Only call `collect` after an explicit opt-in, and word the consent text so it reflects what you send. Regulations such as GDPR and ePrivacy require this.
 - Plan for deletion and unsubscribe requests: the SDK has no API for them, so handle them through the RocketQ dashboard.
