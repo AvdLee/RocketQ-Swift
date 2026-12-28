@@ -33,7 +33,7 @@ extension SharedInstanceTests {
 				storageDirectory: makeTemporaryDirectory()
 			)
 
-			sdk.collect(email: email, consentText: "Email me about my account and trial")
+			sdk.collect(email: email, consentText: "Email me about my account and trial", source: "e2e")
 
 			// The pending signup is private to the SDK, so give the real network round trip time to complete.
 			try await Task.sleep(nanoseconds: 4_000_000_000)

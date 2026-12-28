@@ -45,6 +45,27 @@ extension SharedInstanceTests {
 			#expect(request.jsonBody?["app_user_id"] as? String == "rc_user_123")
 		}
 
+		@Test("collect sends the trimmed source")
+		func collectSendsTheSource() async throws {
+			let harness = Harness()
+
+			harness.sdk.collect(email: "user@example.com", source: " settings ")
+
+			#expect(await waitUntil { harness.signups.count == 1 })
+			#expect(harness.signups.last?.jsonBody?["source"] as? String == "settings")
+		}
+
+		@Test("A source that is not a short name is left out, and the signup is still delivered")
+		func unusableSourceIsLeftOut() async throws {
+			let harness = Harness()
+
+			harness.sdk.collect(email: "user@example.com", source: "user@example.com")
+
+			#expect(await waitUntil { harness.signups.count == 1 })
+			let body = try #require(harness.signups.last?.jsonBody)
+			#expect(body["source"] == nil)
+		}
+
 		@Test("Invalid emails are dropped before reaching RevenueCat or the network")
 		func invalidEmailIsDropped() async {
 			let harness = Harness()
