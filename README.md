@@ -123,7 +123,7 @@ Until delivered, the pending email is stored in the app's `Application Support/R
 
 RocketQ is a tool; you decide what is collected and why. Before you ship:
 
-- Declare the collected data in your App Store privacy label: email address, user ID, and device ID, linked to the user and not used for tracking. The SDK ships a [privacy manifest](Sources/RocketQ/PrivacyInfo.xcprivacy) that Xcode merges into your app's privacy report.
+- Declare the collected data in your App Store privacy label: email address, user ID, device ID, and product interaction (signals and the `source` of a sign-up), linked to the user and not used for tracking. The SDK ships a [privacy manifest](Sources/RocketQ/PrivacyInfo.xcprivacy) that Xcode merges into your app's privacy report.
 - Mention RocketQ and RevenueCat as processors of customer data in your privacy policy.
 - Only call `collect` after an explicit opt-in, and word the consent text so it reflects what you send. Regulations such as GDPR and ePrivacy require this.
 - Plan for deletion and unsubscribe requests: the SDK has no API for them, so handle them through the RocketQ dashboard.

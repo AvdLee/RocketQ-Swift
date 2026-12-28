@@ -13,6 +13,11 @@ All notable changes to the RocketQ Swift SDK are documented here. The format fol
   example `onboarding`, `settings` or `paywall`. RocketQ shows how many addresses each place collects.
 - Sign-ups and signals now include your app's version (`CFBundleShortVersionString`).
 
+### Changed
+
+- The privacy manifest declares product interaction data (signals and the `source` of a sign-up). Add it to your App
+  Store privacy label.
+
 ## [1.0.2] - 2026-12-07
 
 ### Fixed
