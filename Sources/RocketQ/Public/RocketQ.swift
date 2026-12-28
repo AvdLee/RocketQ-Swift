@@ -15,8 +15,11 @@ import Foundation
 ///   )
 /// )
 ///
-/// // After the customer opts in on your sign-up form
-/// RocketQ.shared.collect(email: email, consentText: "Email me about my account and trial", source: "onboarding")
+/// // The line your sign-up form shows under the email field
+/// let consentText = String(localized: "Email me about my account and trial")
+///
+/// // After the customer opts in
+/// RocketQ.shared.collect(email: email, consentText: consentText, source: "onboarding")
 /// ```
 ///
 /// All methods are safe to call from any thread. They never throw and never block: work happens in the background.
@@ -88,7 +91,8 @@ public final class RocketQ: Sendable {
 	///
 	/// - Parameters:
 	///   - email: The address the customer entered. Surrounding whitespace and letter case are normalized.
-	///   - consentText: The consent copy the customer agreed to, for example "Email me about my account and trial".
+	///   - consentText: The consent line your form showed, for example "Email me about my account and trial". RocketQ
+	///     keeps it as your proof of what the customer agreed to, so pass the same string you show, in their language.
 	///   - source: Where in your app you asked, for example `onboarding`, `settings` or `paywall`, so you can see
 	///     which screens collect addresses. Use a fixed name of at most 40 letters, numbers, `_`, `-`, `.` or `:`.
 	///     Anything else is left out. Never put personal data in it.
