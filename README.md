@@ -38,7 +38,7 @@ The fastest way to set up RocketQ is with the [RocketQ agent skill](https://gith
    Use the RocketQ agent skill to add the Swift package https://github.com/AvdLee/RocketQ-Swift (from 1.1.0) to my iOS app.
    Configure it with my RocketQ public key rq_pub_... after Purchases.configure, and call RocketQ.shared.collect(email:consentText:)
    when the user submits the optional email field on onboarding, with consent copy like "Email me about my account and trial"
-   and source "onboarding".
+   and source "onboarding". Pass the exact line the field shows as consentText.
    Do not require email to use the app.
    ```
 
@@ -67,10 +67,13 @@ RocketQ.configure(
     )
 )
 
-// After the customer opts in on your sign-up form
+// The line your sign-up form shows under the email field
+let consentText = String(localized: "Email me about my account and trial")
+
+// After the customer opts in
 RocketQ.shared.collect(
     email: email,
-    consentText: "Email me about my account and trial",
+    consentText: consentText,
     source: "onboarding"
 )
 ```
@@ -85,6 +88,14 @@ UIKit: call `RocketQ.configure` from `application(_:didFinishLaunchingWithOption
 2. The SDK sends the email to RevenueCat (`setEmail`) and sends a signup to RocketQ. If that fails, the signup stays on disk and is retried.
 3. RocketQ emails a confirmation link to that address.
 4. Only after the customer confirms do they receive lifecycle email from your sequences.
+
+## Why pass the consent text
+
+It is your proof of what a person said yes to. The GDPR asks you to be able to show that someone consented, and a date alone does not say what they agreed to. With the line, you can answer "why am I getting this?" with the words that person saw.
+
+RocketQ keeps it with the address, when you asked and when the person confirmed. You see it on the contact's page and in their data download. It does not decide what is sent. [More about what happens to it](https://rocketq.app/docs/email-collecting#why-rocketq-keeps-the-consent-text).
+
+Pass the same string your form shows, in the language the person saw. RocketQ cannot see your screen, so it keeps exactly what your app sends. The argument is optional, but without it your record has no wording.
 
 ## Signals
 
