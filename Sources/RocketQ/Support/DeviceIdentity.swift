@@ -1,10 +1,6 @@
 import Foundation
 import Security
 
-#if os(macOS)
-import LocalAuthentication
-#endif
-
 /// Provides a random, per-device identifier that is stored in the Keychain.
 ///
 /// Keychain items usually survive an app reinstall, so the identifier stays the same until the device is erased.
@@ -68,7 +64,7 @@ struct DeviceIdentity: Sendable {
 
 	/// Looks up the identifier, preferring the data protection Keychain.
 	private func load() -> String? {
-		if let value = read(legacy: false) {
+		if let value = read() {
 			return value
 		}
 		#if os(macOS)
@@ -79,12 +75,6 @@ struct DeviceIdentity: Sendable {
 			}
 			return value
 		}
-		// Installs from before the move to the data protection Keychain still have the item in the legacy
-		// file-based Keychain. Carry the identifier over so the backend keeps seeing the same device.
-		if let value = read(legacy: true) {
-			save(value)
-			return value
-		}
 		#endif
 		return nil
 	}
@@ -93,9 +83,8 @@ struct DeviceIdentity: Sendable {
 		let status = write(value)
 		#if os(macOS)
 		// Without a Keychain entitlement (for example unsigned, ad-hoc signed or development-signed builds without a
-		// provisioning profile) the data protection Keychain refuses writes. Keep the identifier in `UserDefaults`
-		// instead of the legacy Keychain, which asks for the login password when the code signature changes. The
-		// identifier is random and not secret, so the only cost is that it does not survive an app reinstall.
+		// provisioning profile) the data protection Keychain refuses writes. Keep the identifier in `UserDefaults`.
+		// The identifier is random and not secret, so the only cost is that it does not survive an app reinstall.
 		if status == errSecMissingEntitlement {
 			defaults.set(value, forKey: defaultsKey)
 		}
@@ -104,30 +93,23 @@ struct DeviceIdentity: Sendable {
 
 	/// The attributes that identify the item.
 	///
-	/// On macOS the legacy file-based Keychain asks the user for their login password when an app with a different
-	/// code signature touches an item. The data protection Keychain has no such prompt, so it is the default.
-	/// `legacy` selects the file-based Keychain, and only exists on macOS.
-	private func baseQuery(legacy: Bool) -> [String: Any] {
+	/// On macOS this always targets the data protection Keychain. Never query the legacy file-based Keychain, not even
+	/// to read: it shows a login password prompt for items created by a different code signature, and neither
+	/// `LAContext` nor other data protection Keychain attributes suppress it.
+	private func baseQuery() -> [String: Any] {
 		var query: [String: Any] = [
 			kSecClass as String: kSecClassGenericPassword,
 			kSecAttrService as String: service,
 			kSecAttrAccount as String: Self.account,
 		]
 		#if os(macOS)
-		if legacy {
-			// Never show a password prompt for the legacy Keychain: fail and let the caller carry on instead.
-			let context = LAContext()
-			context.interactionNotAllowed = true
-			query[kSecUseAuthenticationContext as String] = context
-		} else {
-			query[kSecUseDataProtectionKeychain as String] = true
-		}
+		query[kSecUseDataProtectionKeychain as String] = true
 		#endif
 		return query
 	}
 
-	private func read(legacy: Bool) -> String? {
-		var query = baseQuery(legacy: legacy)
+	private func read() -> String? {
+		var query = baseQuery()
 		query[kSecReturnData as String] = true
 		query[kSecMatchLimit as String] = kSecMatchLimitOne
 
@@ -140,14 +122,14 @@ struct DeviceIdentity: Sendable {
 	@discardableResult
 	private func write(_ value: String) -> OSStatus {
 		let data = Data(value.utf8)
-		var attributes = baseQuery(legacy: false)
+		var attributes = baseQuery()
 		attributes[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 		attributes[kSecValueData as String] = data
 
 		let addStatus = SecItemAdd(attributes as CFDictionary, nil)
 		if addStatus == errSecDuplicateItem {
 			return SecItemUpdate(
-				baseQuery(legacy: false) as CFDictionary,
+				baseQuery() as CFDictionary,
 				[kSecValueData as String: data] as CFDictionary
 			)
 		}

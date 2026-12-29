@@ -5,6 +5,14 @@ All notable changes to the RocketQ Swift SDK are documented here. The format fol
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-29
+
+### Fixed
+
+- On macOS, collecting an email address could show a login password prompt for the `app.rocketq.sdk` Keychain item. The
+  SDK no longer reads the legacy file-based Keychain. An install that only has its random device ID there (written by
+  1.0.0, or by 1.0.1 without a Keychain entitlement) gets a new ID.
+
 ## [1.1.0] - 2026-12-28
 
 ### Added
@@ -58,7 +66,8 @@ First public release of the RocketQ Swift SDK.
 - No dependencies, no IDFA/IDFV/ATT. Ships a privacy manifest.
 - Supports iOS 15, macOS 12, tvOS 15, watchOS 9, visionOS 1.
 
-[Unreleased]: https://github.com/AvdLee/RocketQ-Swift/compare/1.1.0...HEAD
+[Unreleased]: https://github.com/AvdLee/RocketQ-Swift/compare/1.1.1...HEAD
+[1.1.1]: https://github.com/AvdLee/RocketQ-Swift/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/AvdLee/RocketQ-Swift/compare/1.0.2...1.1.0
 [1.0.2]: https://github.com/AvdLee/RocketQ-Swift/compare/1.0.1...1.0.2
 [1.0.1]: https://github.com/AvdLee/RocketQ-Swift/compare/1.0.0...1.0.1

@@ -76,8 +76,9 @@ struct DeviceIdentityTests {
 	}
 
 	#if os(macOS)
-	@Test("An identifier from the legacy macOS Keychain is kept")
-	func legacyKeychainIdentifierIsKept() {
+	/// Reading another app's item in the legacy Keychain shows a password prompt, so it must never be queried.
+	@Test("An identifier in the legacy macOS Keychain is ignored")
+	func legacyKeychainIdentifierIsIgnored() {
 		let service = makeService()
 		let testDefaults = TestDefaults()
 		defer {
@@ -91,10 +92,9 @@ struct DeviceIdentityTests {
 			kSecAttrAccount as String: "device-id",
 			kSecValueData as String: Data(legacyID.utf8),
 		]
-		SecItemAdd(attributes as CFDictionary, nil)
+		#expect(SecItemAdd(attributes as CFDictionary, nil) == errSecSuccess)
 
-		#expect(makeIdentity(service: service, suite: testDefaults.suite).deviceID() == legacyID)
-		#expect(makeIdentity(service: service, suite: testDefaults.suite).deviceID() == legacyID)
+		#expect(makeIdentity(service: service, suite: testDefaults.suite).deviceID() != legacyID)
 	}
 
 	@Test("An identifier kept in UserDefaults is used and stays stable")
